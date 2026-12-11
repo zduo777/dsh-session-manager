@@ -1,0 +1,12 @@
+# 会话管理：名字带 @qingchen 作用域，避免与 npm 上的同名包冲突。
+#   root        —— 标签、备注、回收站等本插件自己的数据目录
+#   sessionsRoot —— 可选：会话日志根目录；留空时由插件按常见位置探测
+#   sync        —— 会话同步默认关闭；要用时填 host / remoteBase / user，再把 enabled 改成 true
+- insert:
+    - id: qingchen-session-manager
+      name: '@qingchen/dsh-session-manager'
+      config:
+        root: !!js dshHomePath('qingchen-session-manager')
+        sync:
+          enabled: false
+          intervalMinutes: 30

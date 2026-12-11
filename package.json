@@ -1,0 +1,45 @@
+{
+  "name": "@qingchen/dsh-session-manager",
+  "version": "0.5.11",
+  "description": "DSH 会话管理插件：跨工作区总览、检索、标签备注、批量归档、Markdown 导出、回收站，以及可选的 WebDAV 增量同步。",
+  "type": "module",
+  "license": "MIT",
+  "author": "qingchen",
+  "main": "./dsh/index.js",
+  "exports": {
+    ".": "./dsh/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "dsh",
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check dsh/index.js && node scripts/build.mjs && node --check lib/client.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zduo777/dsh-session-manager.git"
+  }
+}
