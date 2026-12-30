@@ -7,6 +7,7 @@ DSH 的会话管理插件：把散落在各个工作区的历史会话收进一�
 ## 兼容性
 
 - 官方 DeepSeek Harness `0.4.0-rc.2`：工作区路径从 `workspaceRegistry.environments.mainDirectory(...)` 读取，标题、轮次和最近提问从 `sessionProjectionCache.checkpointRowsForHeader(header)` 的投影行读取（DSH 0.4 移除了 `cachedSnapshot`）。
+- 官方客户端的宿主 home 通过 `profileContext.home` 固定；回收站、结束状态扫描和 WebDAV 同步只扫当前 profile 的 `sessions/`，不会误读旧 DSH Desktop 数据。
 - DSH Desktop `0.2.3-alpha.4`：继续兼容旧的工作区 `path` 字段与 `sessionProjectionCache.cachedSnapshot(header)`。
 - 两种宿主 API 自动探测；`package.json` 的 `engines.dsh` 同时声明 `^0.2.3-alpha.4 || ^0.4.0-rc.2`。
 

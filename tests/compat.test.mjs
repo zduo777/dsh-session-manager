@@ -6,6 +6,7 @@ import {
   readProjectionSnapshot,
   readWorkspacePath
 } from '../dsh/compat.js'
+import { sessionRootCandidates } from '../dsh/trash.js'
 
 const header = { id: 'session-1', cwd: '/work/a', createdAt: 1, isSeeded: false, version: 4 }
 
@@ -87,5 +88,23 @@ test('0.4 environment resources can be read without mainDirectory', () => {
   assert.equal(
     readWorkspacePath(registry, { id: 'w1', defaultEnvironmentId: 'env-1' }),
     '/work/c'
+  )
+})
+
+test('an explicit host home pins session roots to the running profile', () => {
+  assert.deepEqual(
+    sessionRootCandidates({ home: '/Users/someone', harnessHome: '/Users/someone/.dsh' }),
+    ['/Users/someone/.dsh/sessions']
+  )
+  assert.deepEqual(
+    sessionRootCandidates({ configured: '/custom/sessions', harnessHome: '/Users/someone/.dsh' }),
+    ['/custom/sessions']
+  )
+  assert.deepEqual(
+    sessionRootCandidates({ home: '/Users/someone' }),
+    [
+      '/Users/someone/Library/Application Support/dsh-desktop/harness/sessions',
+      '/Users/someone/.dsh/sessions'
+    ]
   )
 })

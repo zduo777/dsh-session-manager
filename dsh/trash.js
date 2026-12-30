@@ -9,8 +9,9 @@ import { join } from 'node:path'
 const MANIFEST = 'trash.json'
 
 /** 会话日志根目录的候选位置；配置里给了就只用配置的。 */
-export function sessionRootCandidates({ configured, home = process.env.HOME ?? '' }) {
+export function sessionRootCandidates({ configured, home = process.env.HOME ?? '', harnessHome }) {
   if (typeof configured === 'string' && configured.trim()) return [configured.trim()]
+  if (typeof harnessHome === 'string' && harnessHome.trim()) return [join(harnessHome.trim(), 'sessions')]
   const candidates = [
     join(home, 'Library', 'Application Support', 'dsh-desktop', 'harness', 'sessions'),
     join(home, '.dsh', 'sessions')

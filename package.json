@@ -1,6 +1,6 @@
 {
   "name": "@qingchen/dsh-session-manager",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "DSH 会话管理插件：跨工作区总览、检索、标签备注、批量归档、Markdown 导出、回收站，以及可选的 WebDAV 增量同步。",
   "type": "module",
   "license": "MIT",

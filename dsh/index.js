@@ -78,16 +78,23 @@ const optional = (ctx, key) => {
 }
 
 export function apply(ctx, config) {
+  const profileContext = optional(ctx, 'profileContext')
+  const harnessHome =
+    typeof profileContext?.home === 'string' && profileContext.home.trim()
+      ? profileContext.home.trim()
+      : undefined
   const dataDir =
     typeof config?.root === 'string' && config.root.trim()
       ? config.root.trim()
-      : join(homedir(), '.dsh', 'session-manager')
+      : harnessHome
+        ? join(harnessHome, 'session-manager')
+        : join(homedir(), '.dsh', 'session-manager')
   const sessionsRoot =
     typeof config?.sessionsRoot === 'string' && config.sessionsRoot.trim() ? config.sessionsRoot.trim() : ''
   const metaStore = createMetaStore(dataDir)
   const outcomeStore = createOutcomeStore({ directory: dataDir })
   const syncRoot =
-    sessionRootCandidates({ configured: sessionsRoot, home: homedir() }).find((candidate) => existsSync(candidate)) ?? ''
+    sessionRootCandidates({ configured: sessionsRoot, home: homedir(), harnessHome }).find((candidate) => existsSync(candidate)) ?? ''
   const syncer = createSyncer({ root: syncRoot, dataDir, config: config?.sync ?? {} })
   const trash = createTrash(dataDir)
 
@@ -256,7 +263,7 @@ export function apply(ctx, config) {
     const live = new Set(
       (liveSessions && typeof liveSessions.list === 'function' ? liveSessions.list() : []).map((session) => session.id)
     )
-    const roots = sessionRootCandidates({ configured: sessionsRoot, home: homedir() })
+    const roots = sessionRootCandidates({ configured: sessionsRoot, home: homedir(), harnessHome })
     const dirs = await locateSessionDirs(roots, ids)
     const { overview } = await buildState()
     const byId = new Map(overview.sessions.map((row) => [row.id, row]))
@@ -349,7 +356,7 @@ export function apply(ctx, config) {
   const handleOutcomes = async () => {
     const snapshots = await ctx.sessionPersistence.list()
     const ids = snapshots.map((snapshot) => snapshot?.header?.id).filter((id) => typeof id === 'string')
-    const roots = sessionRootCandidates({ configured: sessionsRoot, home: homedir() })
+    const roots = sessionRootCandidates({ configured: sessionsRoot, home: homedir(), harnessHome })
     const dirs = await locateSessionDirs(roots, ids)
     const entries = await outcomeStore.refresh(dirs)
     const items = {}
