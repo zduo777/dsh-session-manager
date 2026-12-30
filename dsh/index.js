@@ -20,6 +20,7 @@ import { createOutcomeStore, summarizeForRow } from './outcomes.js'
 import { createSyncer } from './sync.js'
 import { createMetaStore } from './store.js'
 import { createTrash, locateSessionDirs, sessionRootCandidates } from './trash.js'
+import { projectionCacheAvailable, readProjectionSnapshot, readWorkspacePath } from './compat.js'
 
 export const name = 'qingchen-session-manager'
 export const inject = ['webServer', 'connection', 'sessionPersistence', 'workspaceRegistry']
@@ -91,23 +92,7 @@ export function apply(ctx, config) {
   const trash = createTrash(dataDir)
 
   /** 读投影缓存：标题、轮次、最近提问都来自这里，不打开日志。 */
-  const readCache = (header) => {
-    const cache = optional(ctx, 'sessionProjectionCache')
-    if (cache === undefined || typeof cache.cachedSnapshot !== 'function') return undefined
-    let snapshot
-    try {
-      snapshot = cache.cachedSnapshot(header)
-    } catch {
-      return undefined
-    }
-    const values = snapshot?.values ?? snapshot
-    if (!values || typeof values !== 'object') return undefined
-    return {
-      title: typeof values.title === 'string' ? values.title : undefined,
-      sessionStats: values.sessionStats,
-      sessionListMetadata: values.sessionListMetadata
-    }
-  }
+  const readCache = (header) => readProjectionSnapshot(optional(ctx, 'sessionProjectionCache'), header)
 
   const readScheduleCatalog = async () => {
     const scheduleService = optional(ctx, 'schedule')
@@ -130,7 +115,7 @@ export function apply(ctx, config) {
     const workspaces = registry.list().map((workspace) => ({
       id: workspace.id,
       title: workspace.title,
-      path: workspace.path
+      path: readWorkspacePath(registry, workspace)
     }))
     const liveSessions = optional(ctx, 'sessions')
     const liveIds = new Set(
@@ -158,7 +143,7 @@ export function apply(ctx, config) {
       dataDir,
       workspaceRecords: workspaces,
       availability: {
-        projectionCache: optional(ctx, 'sessionProjectionCache') !== undefined,
+        projectionCache: projectionCacheAvailable(optional(ctx, 'sessionProjectionCache')),
         contentSearch: Boolean(query && typeof query.searchSessions === 'function'),
         schedules: optional(ctx, 'schedule') !== undefined,
         canTrash: true

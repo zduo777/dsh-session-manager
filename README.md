@@ -4,6 +4,12 @@ DSH 的会话管理插件：把散落在各个工作区的历史会话收进一�
 
 ![会话管理面板](docs/preview.png)
 
+## 兼容性
+
+- 官方 DeepSeek Harness `0.4.0-rc.2`：工作区路径从 `workspaceRegistry.environments.mainDirectory(...)` 读取，标题、轮次和最近提问从 `sessionProjectionCache.checkpointRowsForHeader(header)` 的投影行读取（DSH 0.4 移除了 `cachedSnapshot`）。
+- DSH Desktop `0.2.3-alpha.4`：继续兼容旧的工作区 `path` 字段与 `sessionProjectionCache.cachedSnapshot(header)`。
+- 两种宿主 API 自动探测；`package.json` 的 `engines.dsh` 同时声明 `^0.2.3-alpha.4 || ^0.4.0-rc.2`。
+
 ## 做什么
 
 - **总览**：全部工作区的会话按最近活动排序，显示标题、工作区、轮次、体积、最近活动；只读快照与投影缓存，不打开会话日志，几百个会话也是毫秒级。
